@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reto Plantas Medicinales | 6.º Primaria</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,Helvetica,sans-serif;min-height:100vh;
+ background:linear-gradient(135deg,#12b5cb,#65c466 52%,#ffd166);
+ color:#173b24;
+}
+button{font:inherit}
+.app{max-width:1180px;margin:auto;padding:18px}
+.top{
+ background:rgba(255,255,255,.96);border-radius:25px;padding:15px 20px;
+ box-shadow:0 12px 30px #0003;display:flex;align-items:center;
+ justify-content:space-between;gap:15px;flex-wrap:wrap
+}
+.brand{font-size:clamp(24px,4vw,40px);font-weight:1000;color:#6845e8}
+.brand small{display:block;font-size:14px;color:#47734f;letter-spacing:1px}
+.stats{display:flex;gap:9px;flex-wrap:wrap}
+.stat{background:#fff5bf;border:3px solid #f0a400;border-radius:15px;padding:9px 14px;font-weight:900}
+.main{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;margin-top:18px}
+.panel{
+ background:rgba(255,255,255,.96);border-radius:28px;padding:22px;
+ box-shadow:0 14px 35px #0003
+}
+.progressbar{height:16px;background:#e8e8e8;border-radius:99px;overflow:hidden;margin:10px 0 18px}
+.progress{height:100%;width:10%;background:#6c45e8;transition:.35s}
+.level{display:flex;justify-content:space-between;align-items:center}
+.level h1{margin:0;font-size:25px}
+.timer{
+ width:78px;height:78px;border-radius:50%;display:grid;place-items:center;
+ background:#fff1c4;border:6px solid #f3a400;font-size:25px;font-weight:1000
+}
+.riddle{
+ background:linear-gradient(145deg,#f8fff2,#e9f7ff);border:4px solid #80c85a;
+ border-radius:22px;padding:25px;font-size:clamp(20px,2.5vw,30px);
+ line-height:1.35;font-weight:800;min-height:225px;display:flex;align-items:center;
+ justify-content:center;text-align:center
+}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:18px}
+.answer{
+ border:0;border-radius:18px;padding:17px;cursor:pointer;font-weight:1000;
+ font-size:19px;min-height:72px;box-shadow:0 6px 0 #0003;transition:.15s
+}
+.answer:hover{transform:translateY(-3px)}
+.answer:active{transform:translateY(2px);box-shadow:0 2px 0 #0003}
+.c1{background:#c9b6ff}.c2{background:#78d8f5}.c3{background:#ffb86b}.c4{background:#ff9fc3}
+.answer:disabled{opacity:.75;cursor:default;transform:none}
+.feedback{min-height:54px;margin-top:14px;padding:13px;border-radius:15px;text-align:center;font-size:19px;font-weight:900}
+.good{background:#d9ffd8;color:#176b25;border:3px solid #5bbb63}
+.bad{background:#ffe0e0;color:#9b2727;border:3px solid #e76d6d}
+.info h2{margin-top:0;color:#5b3bc4}
+.lives{font-size:34px;letter-spacing:3px}
+.plant-card{
+ background:linear-gradient(145deg,#eaffdd,#fff9d6);border-radius:20px;padding:16px;
+ margin-top:15px;border:3px solid #9ad96e
+}
+.plant-icon{font-size:70px;text-align:center}
+.tip{font-weight:700;line-height:1.45}
+.ranking{margin-top:18px}
+.rankrow{
+ display:flex;justify-content:space-between;padding:10px 12px;
+ border-radius:12px;margin:6px 0;background:#f2efff;font-weight:900
+}
+.rankrow.you{background:#ffe7a6;border:2px solid #f0aa00}
+.actions{display:flex;gap:10px;justify-content:center;margin-top:15px;flex-wrap:wrap}
+.action{
+ border:0;background:#6845e8;color:white;border-radius:15px;padding:13px 18px;
+ font-weight:900;cursor:pointer;box-shadow:0 5px 0 #4326a3
+}
+.modal{
+ position:fixed;inset:0;background:#0008;display:flex;align-items:center;
+ justify-content:center;padding:18px;z-index:20
+}
+.modal.hidden{display:none}
+.modalbox{
+ max-width:620px;width:100%;background:white;border-radius:30px;padding:28px;
+ text-align:center;box-shadow:0 20px 70px #0008
+}
+.big{font-size:60px}
+.finalscore{font-size:50px;color:#6845e8;font-weight:1000}
+.badge{display:inline-block;background:#6845e8;color:white;border-radius:99px;padding:7px 13px;font-weight:900}
+@media(max-width:850px){.main{grid-template-columns:1fr}.answers{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top">
+  <div class="brand">🌿 RETO PLANTAS MEDICINALES <small>6.º DE PRIMARIA · JUEGO TIPO KAHOOT / WORDWALL</small></div>
+  <div class="stats">
+   <div class="stat">⭐ <span id="score">0</span> pts</div>
+   <div class="stat">❤️ <span id="lives">3</span></div>
+   <div class="stat">🏆 Nivel <span id="level">1</span></div>
+  </div>
+ </header>
+
+ <main class="main">
+  <section class="panel">
+   <div class="level">
+    <div>
+     <span class="badge">PREGUNTA <span id="qnum">1</span> / 10</span>
+     <h1 id="title">Nivel 1 · Explorador</h1>
+    </div>
+    <div class="timer" id="timer">20</div>
+   </div>
+   <div class="progressbar"><div class="progress" id="progress"></div></div>
+   <div class="riddle" id="riddle"></div>
+   <div class="answers" id="answers"></div>
+   <div class="feedback" id="feedback"></div>
+   <div class="actions">
+    <button class="action" id="next" style="display:none">➡️ Siguiente reto</button>
+    <button class="action" id="restart">🔄 Reiniciar</button>
+   </div>
+  </section>
+
+  <aside class="panel info">
+   <h2>🎮 Tu misión</h2>
+   <p><strong>Lee, piensa y pulsa</strong> la respuesta correcta antes de que termine el tiempo.</p>
+   <p>❤️ Vidas: <span class="lives" id="heartbar">❤️❤️❤️</span></p>
+   <div class="plant-card">
+    <div class="plant-icon" id="plantIcon">🌿</div>
+    <div class="tip" id="tip">Cada reto te dará una pista para aprender sobre las plantas.</div>
+   </div>
+   <div class="ranking">
+    <h2>🏆 Ranking de ejemplo</h2>
+    <div class="rankrow"><span>🥇 Valeria</span><span>450</span></div>
+    <div class="rankrow"><span>🥈 Mateo</span><span>400</span></div>
+    <div class="rankrow"><span>🥉 Camila</span><span>350</span></div>
+    <div class="rankrow you"><span>⭐ Tú</span><span id="rankScore">0</span></div>
+   </div>
+  </aside>
+ </main>
+</div>
+
+<div class="modal hidden" id="modal">
+ <div class="modalbox">
+  <div class="big">🌿🏆🎉</div>
+  <h2 id="finalTitle">¡Reto completado!</h2>
+  <div class="finalscore" id="finalScore">0</div>
+  <p id="finalMessage" style="font-size:20px;font-weight:800"></p>
+  <button class="action" onclick="closeModal()">🌟 Ver resultado</button>
+ </div>
+</div>
+
+<script>
+const questions=[
+ {plant:"🌿",name:"Muña",r:"Soy una planta aromática de los Andes. Mis hojas desprenden un olor muy agradable y tradicionalmente se han usado en infusiones. ¿Quién soy?",
+  a:["Muña","Manzanilla","Sábila","Romero"],correct:0,tip:"La muña es una planta aromática andina muy conocida en el Perú."},
+ {plant:"🌼",name:"Manzanilla",r:"Tengo pequeñas flores con centro amarillo y pétalos blancos. Suelo aparecer en infusiones. ¿Quién soy?",
+  a:["Matico","Manzanilla","Paico","Menta"],correct:1,tip:"La manzanilla se reconoce fácilmente por sus flores blancas y centro amarillo."},
+ {plant:"🍃",name:"Hierba luisa",r:"Mis hojas son largas y desprenden un aroma cítrico. Muchas personas me preparan como infusión. ¿Quién soy?",
+  a:["Hierba luisa","Llantén","Romero","Sábila"],correct:0,tip:"La hierba luisa destaca por su aroma cítrico y sus hojas alargadas."},
+ {plant:"🌱",name:"Matico",r:"Soy una planta tradicional de los Andes y otras zonas de Sudamérica. Mis hojas se han utilizado en saberes tradicionales. ¿Quién soy?",
+  a:["Aloe vera","Matico","Toronjil","Manzanilla"],correct:1,tip:"El matico forma parte de conocimientos tradicionales sobre plantas de uso medicinal."},
+ {plant:"🌿",name:"Llantén",r:"Mis hojas son verdes y anchas, y crezco cerca de caminos y jardines. Soy conocida en la medicina tradicional. ¿Quién soy?",
+  a:["Llantén","Muña","Romero","Hierba luisa"],correct:0,tip:"El llantén es una planta de hojas anchas presente en muchos lugares."},
+ {plant:"🌿",name:"Toronjil",r:"Mis hojas son verdes y aromáticas. Mi nombre se relaciona con un olor agradable y tradicionalmente aparezco en infusiones. ¿Quién soy?",
+  a:["Paico","Toronjil","Matico","Sábila"],correct:1,tip:"El toronjil es una planta aromática usada tradicionalmente en infusiones."},
+ {plant:"🌿",name:"Paico",r:"Tengo hojas verdes con un aroma muy particular. Soy conocida en la tradición andina y se me prepara de distintas maneras. ¿Quién soy?",
+  a:["Paico","Manzanilla","Romero","Llantén"],correct:0,tip:"El paico es una planta presente en conocimientos tradicionales de los Andes."},
+ {plant:"🌿",name:"Romero",r:"Mis hojas son delgadas y aromáticas. Se me conoce tanto en la cocina como en diversos usos tradicionales. ¿Quién soy?",
+  a:["Menta","Romero","Muña","Matico"],correct:1,tip:"El romero es una planta aromática muy utilizada en cocina y en prácticas tradicionales."},
+ {plant:"🌿",name:"Menta",r:"Mis hojas son verdes, aromáticas y de sabor fresco. Muchas personas me reconocen por esa sensación refrescante. ¿Quién soy?",
+  a:["Menta","Llantén","Paico","Toronjil"],correct:0,tip:"La menta se caracteriza por su aroma y sabor fresco."},
+ {plant:"🌵",name:"Cactus San Pedro",r:"Soy un cactus verde y columnar, presente en los Andes. Formo parte de la historia y cultura de diversos pueblos. ¿Quién soy?",
+  a:["Tuna","Cactus San Pedro","Maguey","Aloe vera"],correct:1,tip:"El San Pedro es un cactus columnar de los Andes con importancia cultural. Esta actividad se centra en su reconocimiento botánico y cultural."}
+];
+
+let i=0,score=0,lives=3,time=20,answered=false,timerId=null;
+const $=id=>document.getElementById(id);
+
+function levelInfo(n){
+ if(n<=3)return ["1","Explorador","🟢"];
+ if(n<=6)return ["2","Detective","🔵"];
+ if(n<=8)return ["3","Experto","🟣"];
+ return ["4","Maestro de las plantas","🟠"];
+}
+function render(){
+ clearInterval(timerId); answered=false; time=20;
+ const q=questions[i], lv=levelInfo(i+1);
+ $("qnum").textContent=i+1; $("level").textContent=lv[0];
+ $("title").textContent="Nivel "+lv[0]+" · "+lv[1];
+ $("riddle").textContent=q.r;
+ $("plantIcon").textContent=q.plant;
+ $("tip").textContent="Pista: "+q.tip;
+ $("progress").style.width=((i+1)/10*100)+"%";
+ $("feedback").textContent=""; $("feedback").className="feedback";
+ $("next").style.display="none";
+ $("timer").textContent=time;
+ const wrap=$("answers");wrap.innerHTML="";
+ q.a.forEach((x,k)=>{
+  const b=document.createElement("button");
+  b.className="answer c"+(k+1);
+  b.textContent=String.fromCharCode(65+k)+". "+x;
+  b.onclick=()=>answer(k);
+  wrap.appendChild(b);
+ });
+ timerId=setInterval(()=>{
+  if(answered)return;
+  time--; $("timer").textContent=time;
+  if(time<=0) answer(-1);
+ },1000);
+ updateStats();
+}
+function answer(k){
+ if(answered)return; answered=true; clearInterval(timerId);
+ [...$("answers").children].forEach(b=>b.disabled=true);
+ const q=questions[i];
+ if(k===q.correct){
+   let bonus=100 + time*5 + (i>=6?25:0);
+   score+=bonus;
+   $("feedback").className="feedback good";
+   $("feedback").innerHTML="🎉 ¡CORRECTO! +"+bonus+" puntos";
+ }else{
+   lives--;
+   $("feedback").className="feedback bad";
+   $("feedback").innerHTML=k===-1?"⏰ ¡Se acabó el tiempo!":"💡 No es esa. ¡Aprende de la pista e inténtalo en el siguiente reto!";
+   if(lives<=0){finish("¡Has usado tus 3 vidas!");return;}
+ }
+ updateStats();
+ $("next").style.display="inline-block";
+}
+function nextQ(){
+ if(i<9){i++;render()}else finish("¡Completaste las 10 adivinanzas!");
+}
+function finish(msg){
+ clearInterval(timerId);
+ $("finalTitle").textContent="🌟 "+msg;
+ $("finalScore").textContent=score+" puntos";
+ $("finalMessage").textContent=score>=900?"¡Nivel maestro! Demostraste gran conocimiento de las plantas.":score>=600?"¡Muy buen trabajo! Sigue investigando y aprendiendo.":"¡Buen intento! Repasa las pistas y vuelve a jugar.";
+ $("modal").classList.remove("hidden");
+}
+function closeModal(){$("modal").classList.add("hidden")}
+function restart(){
+ i=0;score=0;lives=3;render();
+}
+function updateStats(){
+ $("score").textContent=score;$("rankScore").textContent=score;
+ $("lives").textContent=lives;$("heartbar").textContent="❤️".repeat(lives)+"🖤".repeat(3-lives);
+}
+$("next").onclick=nextQ;
+$("restart").onclick=restart;
+render();
+</script>
+</body>
+</html>
